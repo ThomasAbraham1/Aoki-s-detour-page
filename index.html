@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/jpeg" href="favicon.jpg">
+    <title>Aoki Works</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030305;
+            --text-main: #ffffff;
+            --text-muted: #8a8893;
+            --text-light-grey: #c4c3ca;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body, html {
+            height: 100%; width: 100%;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            margin: 0 !important; padding: 0 !important;
+        }
+
+        /* Ambient Backgrounds */
+        .ambient-glows {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2; overflow: hidden; pointer-events: none;
+            background-color: #050508;
+        }
+        .glow { position: absolute; border-radius: 50%; mix-blend-mode: screen; }
+        .glow-center {
+            top: 40%; left: 50%; transform: translate(-50%, -50%);
+            width: 120vw; height: 90vh;
+            background: radial-gradient(ellipse at center, rgba(200, 100, 180, 0.7) 0%, rgba(130, 50, 150, 0.4) 30%, transparent 65%);
+            filter: blur(100px);
+        }
+        .glow-bottom {
+            bottom: -15%; left: 50%; transform: translateX(-50%);
+            width: 100vw; height: 60vh;
+            background: radial-gradient(ellipse at center, rgba(100, 40, 140, 0.6) 0%, transparent 65%);
+            filter: blur(120px);
+        }
+
+        /* Topographic Lines */
+        .bg-lines {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -3; pointer-events: none; overflow: hidden; opacity: 0.12;
+        }
+        .curve {
+            position: absolute; border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .bg-lines .lb-1 { bottom: -15vh; left: -15vw; width: 60vw; height: 60vw; }
+        .bg-lines .lb-2 { bottom: -20vh; left: -20vw; width: 70vw; height: 70vw; }
+        .bg-lines .lb-3 { bottom: -25vh; left: -25vw; width: 80vw; height: 80vw; }
+        .bg-lines .lb-4 { bottom: -30vh; left: -30vw; width: 90vw; height: 90vw; }
+        .bg-lines .lb-5 { bottom: -35vh; left: -35vw; width: 100vw; height: 100vw; }
+        .bg-lines .lb-6 { bottom: -40vh; left: -40vw; width: 110vw; height: 110vw; }
+        .bg-lines .tr-1 { top: -20vh; right: -20vw; width: 60vw; height: 60vw; }
+        .bg-lines .tr-2 { top: -25vh; right: -25vw; width: 70vw; height: 70vw; }
+        .bg-lines .tr-3 { top: -30vh; right: -30vw; width: 80vw; height: 80vw; }
+        .bg-lines .tr-4 { top: -35vh; right: -35vw; width: 90vw; height: 90vw; }
+        .bg-lines .tr-5 { top: -40vh; right: -40vw; width: 100vw; height: 100vw; }
+        .bg-lines .tr-6 { top: -45vh; right: -45vw; width: 110vw; height: 110vw; }
+
+        /* Noise Texture */
+        .noise-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.05; z-index: -1; pointer-events: none; mix-blend-mode: overlay;
+        }
+
+        .container {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            min-height: 100vh; width: 100%; padding: 2rem; text-align: center; position: relative; z-index: 10;
+        }
+
+        .top-label {
+            display: flex; align-items: center; gap: 1.5rem; color: #9c9aab;
+            font-size: 1.05rem; font-weight: 500; letter-spacing: 0.02em; margin-bottom: 2.5rem; width: fit-content;
+        }
+        .top-label::after {
+            content: ''; display: block; width: 180px; height: 1px;
+            background: linear-gradient(to right, rgba(156, 154, 171, 0.6), transparent);
+        }
+
+        .headline {
+            font-family: 'Playfair Display', serif; font-size: clamp(3.5rem, 8vw, 6.5rem);
+            font-weight: 400; line-height: 1.05; margin-bottom: 2.5rem; letter-spacing: -0.01em;
+        }
+        .gradient-text {
+            background: linear-gradient(to right, #ffffff 0%, #ebbbf1 30%, #e297d0 70%, #f6cbe0 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; color: transparent;
+            display: block;
+        }
+
+        .body-text {
+            color: #d1d0d5; font-size: 1.15rem; line-height: 1.8; max-width: 650px;
+            margin-bottom: 3.5rem; font-weight: 300;
+        }
+        .body-text strong { color: #ffffff; font-weight: 600; }
+
+        .cta-button {
+            display: inline-flex; align-items: center; gap: 1.5rem;
+            background: rgba(18, 12, 28, 0.4); border: 1px solid rgba(175, 110, 185, 0.4);
+            color: var(--text-main); text-decoration: none; padding: 1.25rem 3.5rem;
+            border-radius: 50px; font-weight: 400; font-size: 1.1rem; transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(162, 70, 140, 0.1), inset 0 0 15px rgba(162, 70, 140, 0.05);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); cursor: pointer;
+        }
+        .cta-button:hover {
+            background: rgba(28, 18, 42, 0.5); border-color: rgba(180, 110, 220, 0.6);
+            box-shadow: 0 6px 30px rgba(160, 70, 210, 0.2), inset 0 0 15px rgba(220, 100, 160, 0.1);
+            transform: translateY(-2px);
+        }
+        .cta-button .arrow {
+            transition: transform 0.3s ease; display: inline-flex; align-items: center;
+        }
+        .cta-button:hover .arrow { transform: translateX(5px); }
+
+        .footer-note {
+            margin-top: 5rem; color: #8a8893; font-size: 0.95rem; font-weight: 400; line-height: 1.6;
+        }
+
+        @media (max-height: 800px) { .footer-note { margin-top: 3rem; } }
+        @media (max-width: 600px) {
+            .container { padding: 1.5rem; }
+            .top-label::after { width: 60px; }
+            .headline { margin-bottom: 2rem; font-size: clamp(3rem, 12vw, 4rem); }
+            .body-text { margin-bottom: 2.5rem; font-size: 1rem; }
+            .cta-button { padding: 1rem 2rem; font-size: 1rem; }
+            .footer-note { margin-top: 3rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glows">
+        <div class="glow glow-center"></div>
+        <div class="glow glow-bottom"></div>
+    </div>
+    <div class="bg-lines">
+        <div class="curve lb-1"></div><div class="curve lb-2"></div><div class="curve lb-3"></div>
+        <div class="curve lb-4"></div><div class="curve lb-5"></div><div class="curve lb-6"></div>
+        <div class="curve tr-1"></div><div class="curve tr-2"></div><div class="curve tr-3"></div>
+        <div class="curve tr-4"></div><div class="curve tr-5"></div><div class="curve tr-6"></div>
+    </div>
+    <div class="noise-overlay"></div>
+    <div class="container">
+        <div class="top-label">Aoki Brand Lab</div>
+        <h1 class="headline">We are now<br><span class="gradient-text">AokiWorks</span></h1>
+        <p class="body-text">
+            Aoki Brand Lab has been rebranded as <strong>AokiWorks</strong>.<br>
+            Our new website is now live, where we continue<br>
+            offering branding, digital, media, and web solutions<br>
+            under our new identity.
+        </p>
+        <a href="https://aokiworks.com" class="cta-button">
+            Visit AokiWorks.com 
+            <span class="arrow">
+                <svg width="24" height="12" viewBox="0 0 24 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 1L23 6M23 6L18 11M23 6H0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+        </a>
+        <div class="footer-note">
+            Please update your bookmarks<br>to aokiworks.com
+        </div>
+    </div>
+</body>
+</html>
